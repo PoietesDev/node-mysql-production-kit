@@ -11,18 +11,18 @@ Jika kamu baru saja menyelesaikan starter dasar seperti **[node-mysql-kit](https
 ## Apa Saja yang Dipelajari & Diterapkan di Sini?
 
 1. **JWT Access Token & Refresh Token Rotation:**
-   * *Access token* dibuat berumur pendek (`15m`) agar risiko kebocoran minimal.
-   * *Refresh token* tidak disimpan mentah di database, melainkan di-hash menggunakan **SHA-256** pada tabel `refresh_tokens`. Saat `/refresh` dipanggil, token lama langsung di-revoke (*token rotation*) dan diganti pasangan token baru.
+   - *Access token* dibuat berumur pendek (`15m`) agar risiko kebocoran minimal.
+   - *Refresh token* tidak disimpan mentah di database, melainkan di-hash menggunakan **SHA-256** pada tabel `refresh_tokens`. Saat `/refresh` dipanggil, token lama langsung di-revoke (*token rotation*) dan diganti pasangan token baru.
 2. **Role-Based Access Control (RBAC):**
-   * Pembatasan hak akses berdasarkan peran pengguna (`admin`, `staff`, `user`) menggunakan middleware `requireRole(...)`.
+   - Pembatasan hak akses berdasarkan peran pengguna (`admin`, `staff`, `user`) menggunakan middleware `requireRole(...)`.
 3. **Keamanan Webhook dengan HMAC-SHA256 & Anti-Replay:**
-   * Endpoint callback dari layanan eksternal (misalnya *payment gateway*) dilindungi oleh 3 lapisan: `X-Api-Key`, `X-Timestamp` (menolak request yang usianya lewat dari 5 menit untuk mencegah *replay attack*), dan `X-Signature` yang dihitung dari `${timestamp}.${rawBody}` menggunakan `crypto.timingSafeEqual`.
+   - Endpoint callback dari layanan eksternal (misalnya *payment gateway*) dilindungi oleh 3 lapisan: `X-Api-Key`, `X-Timestamp` (menolak request yang usianya lewat dari 5 menit untuk mencegah *replay attack*), dan `X-Signature` yang dihitung dari `${timestamp}.${rawBody}` menggunakan `crypto.timingSafeEqual`.
 4. **Idempotency-Key Middleware:**
-   * Pada endpoint penting seperti pembuatan transaksi (`POST /api/v1/transactions`), klien wajib mengirim header `Idempotency-Key`. Jika jaringan terputus dan klien mengirim ulang request yang sama persis, server mengembalikan respons tersimpan (`X-Idempotent-Replay: true`) tanpa membuat data ganda di MySQL.
+   - Pada endpoint penting seperti pembuatan transaksi (`POST /api/v1/transactions`), klien wajib mengirim header `Idempotency-Key`. Jika jaringan terputus dan klien mengirim ulang request yang sama persis, server mengembalikan respons tersimpan (`X-Idempotent-Replay: true`) tanpa membuat data ganda di MySQL.
 5. **Rate Limiter, Helmet, & Graceful Shutdown:**
-   * Pembatasan jumlah request per menit lengkap dengan header `Retry-After`, header keamanan HTTP via `helmet`, serta penutupan koneksi MySQL secara aman saat server dimatikan.
+   - Pembatasan jumlah request per menit lengkap dengan header `Retry-After`, header keamanan HTTP via `helmet`, serta penutupan koneksi MySQL secara aman saat server dimatikan.
 6. **Siap Docker (`Dockerfile` & `docker-compose.yml`):**
-   * Bisa langsung dijalankan bersama MySQL 8.0 dalam satu perintah tanpa repot instalasi manual.
+   - Bisa langsung dijalankan bersama MySQL 8.0 dalam satu perintah tanpa repot instalasi manual.
 
 ---
 
@@ -30,42 +30,46 @@ Jika kamu baru saja menyelesaikan starter dasar seperti **[node-mysql-kit](https
 
 ```text
 node-mysql-production-kit/
-├── .env.example                 # Template konfigurasi environment
-├── Dockerfile                   # Image container untuk aplikasi Node.js
-├── docker-compose.yml           # Orkestrasi container API + MySQL 8.0
-├── package.json                 # Daftar dependensi & skrip npm
+├── .env.example                    # Template konfigurasi environment
+├── Dockerfile                      # Image container untuk aplikasi Node.js
+├── docker-compose.yml              # Orkestrasi container API + MySQL 8.0
+├── package.json                    # Daftar dependensi & skrip npm
 └── src/
     ├── config/
-    │   ├── database.js          # Koneksi Sequelize ke MySQL & connection pool
-    │   └── env.js               # Pembaca variabel .env terpusat
+    │   ├── database.js             # Koneksi Sequelize ke MySQL & connection pool
+    │   └── env.js                  # Pembaca variabel .env terpusat
     ├── controllers/
-    │   ├── auth.controller.js   # Logika register, login, refresh token, logout, profil
-    │   ├── health.controller.js # Cek kesehatan server & koneksi database
+    │   ├── auth.controller.js      # Logika register, login, refresh token, logout, profil
+    │   ├── health.controller.js    # Cek kesehatan server & koneksi database
     │   └── transaction.controller.js # Logika transaksi & callback webhook pembayaran
     ├── middlewares/
-    │   ├── auth.middleware.js   # Verifikasi Bearer JWT & pengecekan role (RBAC)
-    │   ├── errorHandler.js      # Penanganan error terpusat agar format JSON konsisten
-    │   ├── hmacAuth.middleware.js # Validasi API Key, Timestamp, dan HMAC-SHA256
+    │   ├── auth.middleware.js      # Verifikasi Bearer JWT & pengecekan role (RBAC)
+    │   ├── errorHandler.js         # Penanganan error terpusat agar format JSON konsisten
+    │   ├── hmacAuth.middleware.js  # Validasi API Key, Timestamp, dan HMAC-SHA256
     │   ├── idempotency.middleware.js # Mencegah duplikasi request lewat Idempotency-Key
-    │   └── rateLimiter.js       # Pembatas trafik request per IP / user
+    │   └── rateLimiter.js          # Pembatas trafik request per IP / user
     ├── models/
-    │   ├── index.js             # Loader otomatis semua model & relasi tabel
-    │   ├── User.js              # Tabel users (id UUID, name, email, password_hash, role)
-    │   ├── RefreshToken.js      # Tabel refresh_tokens (token_hash, expires_at, revoked_at)
-    │   ├── Transaction.js       # Tabel transactions (contoh entitas transaksi keuangan)
-    │   └── IdempotencyRecord.js # Tabel penyimpanan cache respons per Idempotency-Key
+    │   ├── index.js                # Auto-loader model (*.js selain index.js) & associate(db)
+    │   ├── IdempotencyRecord.js    # Model idempotency_records (cache respons per Idempotency-Key)
+    │   ├── RefreshToken.js         # Model refresh_tokens (token_hash, expires_at, revoked_at)
+    │   ├── Transaction.js          # Model transactions (entitas transaksi keuangan)
+    │   └── User.js                 # Model users (id UUID, name, email, password_hash, role)
     ├── routes/
-    │   ├── auth.routes.js       # Routing /api/v1/auth/*
-    │   ├── health.routes.js     # Routing /api/v1/health
-    │   ├── index.js             # Penggabung semua grup route v1
-    │   ├── transaction.routes.js# Routing /api/v1/transactions
-    │   └── webhook.routes.js    # Routing /api/v1/webhooks/*
+    │   ├── auth.routes.js          # Routing /api/v1/auth/*
+    │   ├── health.routes.js        # Routing /api/v1/health
+    │   ├── index.js                # Penggabung semua grup route v1
+    │   ├── transaction.routes.js   # Routing /api/v1/transactions
+    │   └── webhook.routes.js       # Routing /api/v1/webhooks/*
     ├── utils/
-    │   ├── crypto.js            # Helper SHA-256, HMAC-SHA256, dan timingSafeEqual
-    │   └── jwt.js               # Helper pembuatan & verifikasi Access/Refresh Token
-    ├── app.js                   # Konfigurasi Express, rawBody capture, dan middleware global
-    └── server.js                # Entry point: koneksi DB, sync tabel, dan listen port
+    │   ├── crypto.js               # Helper SHA-256, HMAC-SHA256, dan timingSafeEqual
+    │   └── jwt.js                  # Helper pembuatan & verifikasi Access/Refresh Token
+    ├── app.js                      # Konfigurasi Express, rawBody capture, dan middleware global
+    └── server.js                   # Entry point: koneksi DB, sync tabel, dan listen port
 ```
+
+### Catatan Pola `src/models/`
+- Setiap file model di `src/models/` memakai format `(sequelize) => sequelize.define(...)` dan mendefinisikan relasi lewat `Model.associate = (models) => { ... }`.
+- `src/models/index.js` membaca otomatis semua file `*.js` (kecuali `index.js`), mendaftarkannya ke `db[model.name]`, dan menjalankan `associate(db)`—sehingga menambah model baru cukup membuat file modelnya saja tanpa mengubah `index.js`.
 
 ---
 
@@ -81,11 +85,11 @@ node-mysql-production-kit/
    ```
 
 2. **Salin file `.env.example` menjadi `.env`:**
-   * Di Windows (PowerShell):
+   - Di Windows (PowerShell):
      ```powershell
      Copy-Item .env.example .env
      ```
-   * Di Linux/macOS:
+   - Di Linux/macOS:
      ```bash
      cp .env.example .env
      ```
@@ -151,8 +155,8 @@ Simpan nilai `accessToken` dan `refreshToken` dari responsnya.
 
 ### 2. Membuat Transaksi dengan `Idempotency-Key`
 Kirim `POST http://localhost:4000/api/v1/transactions` dengan header:
-* `Authorization: Bearer <accessToken>`
-* `Idempotency-Key: trx-unik-001`
+- `Authorization: Bearer <accessToken>`
+- `Idempotency-Key: trx-unik-001`
 
 Body JSON:
 ```json
@@ -162,9 +166,9 @@ Body JSON:
   "currency": "IDR"
 }
 ```
-* **Percobaan ke-1:** Server mengembalikan status `201 Created` dan menyimpan data ke tabel `transactions`.
-* **Percobaan ke-2 (dengan `Idempotency-Key` & body yang sama):** Server langsung mengembalikan status `201` dari cache beserta header `X-Idempotent-Replay: true` tanpa menambah baris baru di database.
-* **Percobaan ke-3 (dengan `Idempotency-Key` sama tapi nominal berbeda):** Server menolak dengan `409 Conflict`.
+- **Percobaan ke-1:** Server mengembalikan status `201 Created` dan menyimpan data ke tabel `transactions`.
+- **Percobaan ke-2 (dengan `Idempotency-Key` & body yang sama):** Server langsung mengembalikan status `201` dari cache beserta header `X-Idempotent-Replay: true` tanpa menambah baris baru di database.
+- **Percobaan ke-3 (dengan `Idempotency-Key` sama tapi nominal berbeda):** Server menolak dengan `409 Conflict`.
 
 ### 3. Simulasi Webhook Pembayaran (HMAC-SHA256)
 Untuk mengetes `POST http://localhost:4000/api/v1/webhooks/payment-callback`, hitung signature terlebih dahulu menggunakan Node.js:
