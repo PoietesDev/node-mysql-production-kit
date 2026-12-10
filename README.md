@@ -1,4 +1,5 @@
 # node-mysql-production-kit
+<<<<<<< HEAD
 
 > 🇮🇩 **Bahasa Indonesia:** Baca panduan belajar dan dokumentasi lengkap dalam Bahasa Indonesia di **[README.id.md](./README.id.md)**.
 
@@ -178,3 +179,6 @@ Looking for a simpler beginner-friendly template without authentication or webho
 ## License
 
 MIT — Created by **Chevy Tafsir Alamsyach ([PoietesDev](https://github.com/PoietesDev))**.
+=======
+Production-ready Node.js, Express, and Sequelize (MySQL) API starter with JWT auth, RBAC, HMAC verification, and idempotency.
+>>>>>>> 4a7130f2411864a697c9964d2af257dcb14defcb
