@@ -1,0 +1,13 @@
+{
+  "name": "node-mysql-production-kit",
+  "version": "1.0.0",
+  "description": "Production-ready Node.js, Express, and Sequelize (MySQL) API starter with JWT auth, RBAC, HMAC verification, and idempotency.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": ["nodejs", "express", "sequelize", "mysql", "jwt", "hmac", "idempotency", "rest-api"],
+  "author": "Chevy Tafsir Alamsyach (PoietesDev)",
+  "license": "MIT"
+}

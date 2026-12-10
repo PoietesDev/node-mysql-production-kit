@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: node_mysql_prod_db
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: node_mysql_prod_db
+      DB_USER: root
+      DB_PASS: ""
+      JWT_ACCESS_SECRET: prod_demo_access_secret_key
+      JWT_REFRESH_SECRET: prod_demo_refresh_secret_key
+      WEBHOOK_API_KEY: pk_live_demo_client_key
+      WEBHOOK_HMAC_SECRET: whsec_super_secret_hmac_signing_key
+
+volumes:
+  mysql_data:
