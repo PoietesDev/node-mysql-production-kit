@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 
-module.exports = (sequelize) =>
-  sequelize.define(
+module.exports = (sequelize) => {
+  const User = sequelize.define(
     'User',
     {
       id: {
@@ -30,3 +30,14 @@ module.exports = (sequelize) =>
     },
     { tableName: 'users' }
   );
+
+ User.associate = (models) => {
+  User.hasMany(models.Transaction, {
+    foreignKey: 'userId',
+    as: 'transactions',
+    onDelete: 'CASCADE'
+  });
+};
+
+  return User;
+};
